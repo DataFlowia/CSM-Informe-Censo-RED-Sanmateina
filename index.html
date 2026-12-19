@@ -1,0 +1,1189 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Informe Estadístico — Censo Red Sanmateína|</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg-body: #050505;
+      --bg-card: rgba(18, 19, 24, 0.86);
+      --bg-card-inner: rgba(255, 255, 255, 0.03);
+      --border-subtle: rgba(255, 255, 255, 0.09);
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --cyan: #06b6d4;
+      --magenta: #ec4899;
+      --yellow: #eab308;
+      --emerald: #10b981;
+      --violet: #8b5cf6;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-body);
+      color: var(--text-primary);
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.6;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    /* Animated Perimeter Border Property */
+    @property --border-angle {
+      syntax: "<angle>";
+      inherits: true;
+      initial-value: 0turn;
+    }
+
+    @keyframes bg-spin {
+      to {
+        --border-angle: 1turn;
+      }
+    }
+
+    /* Header & Branding */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(5, 5, 5, 0.88);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 1rem 1.5rem;
+    }
+
+    .header-container {
+      max-width: 1320px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 0.9rem;
+    }
+
+    .header-titles h1 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+    }
+
+    .header-titles p {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .btn-control {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 0.45rem 0.85rem;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    .btn-control:hover {
+      border-color: var(--cyan);
+      color: var(--cyan);
+      background: rgba(6, 182, 212, 0.08);
+    }
+
+    /* Main Container */
+    main {
+      max-width: 1320px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 1.75rem 1.5rem 3rem;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    /* KPI Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1rem;
+    }
+
+    .kpi-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 1.15rem 1.25rem;
+      position: relative;
+      transition: transform 0.25s ease, border-color 0.25s ease;
+    }
+
+    .kpi-box:hover {
+      transform: translateY(-2px);
+      border-color: rgba(6, 182, 212, 0.45);
+    }
+
+    .kpi-label {
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    .kpi-value {
+      font-size: 1.9rem;
+      font-weight: 800;
+      margin: 0.25rem 0;
+      letter-spacing: -0.03em;
+    }
+
+    .kpi-sub {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+    }
+
+    .accent-cyan { color: var(--cyan); }
+    .accent-magenta { color: var(--magenta); }
+    .accent-yellow { color: var(--yellow); }
+    .accent-emerald { color: var(--emerald); }
+
+    /* Moving Border Card — Hover ONLY */
+    .moving-border-card {
+      position: relative;
+      border-radius: 18px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      transition: border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .moving-border-card::before {
+      content: "";
+      position: absolute;
+      inset: -1.5px;
+      border-radius: 19px;
+      padding: 1.5px;
+      background: conic-gradient(
+        from var(--border-angle),
+        rgba(6, 182, 212, 0.85),
+        rgba(236, 72, 153, 0.85),
+        rgba(234, 179, 8, 0.85),
+        rgba(6, 182, 212, 0.85)
+      );
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.35s ease;
+    }
+
+    .moving-border-card:hover {
+      border-color: transparent;
+      box-shadow: 0 12px 32px -12px rgba(6, 182, 212, 0.18);
+    }
+
+    .moving-border-card:hover::before {
+      opacity: 1;
+      animation: bg-spin 4s linear infinite;
+    }
+
+    /* Collapsible Card Header & Body */
+    .card-header {
+      padding: 1.15rem 1.4rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      user-select: none;
+      gap: 1rem;
+    }
+
+    .card-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .badge-pill {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      background: rgba(6, 182, 212, 0.14);
+      color: var(--cyan);
+      border: 1px solid rgba(6, 182, 212, 0.3);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .badge-magenta {
+      background: rgba(236, 72, 153, 0.14);
+      color: var(--magenta);
+      border-color: rgba(236, 72, 153, 0.3);
+    }
+
+    .badge-yellow {
+      background: rgba(234, 179, 8, 0.14);
+      color: var(--yellow);
+      border-color: rgba(234, 179, 8, 0.3);
+    }
+
+    .card-header h2 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .chevron-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-secondary);
+      transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1), color 0.25s ease;
+      flex-shrink: 0;
+    }
+
+    .moving-border-card.collapsed .chevron-btn {
+      transform: rotate(-90deg);
+    }
+
+    .card-body {
+      max-height: 2400px;
+      opacity: 1;
+      overflow: hidden;
+      transition: max-height 0.45s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.35s ease, padding 0.35s ease;
+      padding: 0 1.4rem 1.4rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .moving-border-card.collapsed .card-body {
+      max-height: 0;
+      opacity: 0;
+      padding-top: 0;
+      padding-bottom: 0;
+      border-top-color: transparent;
+    }
+
+    /* Two-column layout for charts */
+    .two-col-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1.5rem;
+    }
+
+    .chart-wrapper {
+      position: relative;
+      height: 320px;
+      width: 100%;
+      margin-top: 1rem;
+    }
+
+    .chart-wrapper-tall {
+      position: relative;
+      height: 380px;
+      width: 100%;
+      margin-top: 1rem;
+    }
+
+    /* Statistical Insight Box */
+    .insight-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.9rem;
+      margin-top: 1.1rem;
+    }
+
+    .insight-item {
+      background: var(--bg-card-inner);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 0.85rem 1rem;
+    }
+
+    .insight-item strong {
+      display: block;
+      font-size: 0.82rem;
+      color: #ffffff;
+      margin-bottom: 0.2rem;
+    }
+
+    .insight-item span {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      display: block;
+    }
+
+    /* Data Table inside Card */
+    .table-responsive {
+      width: 100%;
+      overflow-x: auto;
+      margin-top: 1rem;
+      border-radius: 12px;
+      border: 1px solid var(--border-subtle);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+    }
+
+    th {
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--cyan);
+      font-weight: 700;
+      text-align: left;
+      padding: 0.75rem 1rem;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    td {
+      padding: 0.68rem 1rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+      color: #e2e8f0;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    tr:hover td {
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .bar-inline-bg {
+      width: 100%;
+      height: 7px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar-inline-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--cyan), var(--magenta));
+    }
+
+    /* Testimonials / Messages Grid */
+    .quotes-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+
+    .quote-card {
+      background: var(--bg-card-inner);
+      border: 1px solid var(--border-subtle);
+      border-left: 3px solid var(--magenta);
+      border-radius: 12px;
+      padding: 1rem;
+    }
+
+    .quote-card.cyan-border {
+      border-left-color: var(--cyan);
+    }
+
+    .quote-card.yellow-border {
+      border-left-color: var(--yellow);
+    }
+
+    .quote-text {
+      font-size: 0.84rem;
+      color: #e2e8f0;
+      font-style: italic;
+      margin-bottom: 0.55rem;
+    }
+
+    .quote-author {
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border-subtle);
+      background: rgba(10, 10, 12, 0.95);
+      padding: 1.4rem 1.5rem;
+      margin-top: auto;
+    }
+
+    .footer-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 1.25rem;
+    }
+
+    .footer-links a {
+      color: var(--cyan);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .footer-links a:hover {
+      text-decoration: underline;
+    }
+
+    /* Responsive Mobile First */
+    @media (max-width: 980px) {
+      .kpi-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .two-col-grid {
+        grid-template-columns: 1fr;
+      }
+      .insight-strip {
+        grid-template-columns: 1fr;
+      }
+      .quotes-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .kpi-grid {
+        grid-template-columns: 1fr;
+      }
+      .header-titles h1 {
+        font-size: 1rem;
+      }
+      .chart-wrapper {
+        height: 270px;
+      }
+    }
+
+    .brand-logo {
+      display: block;
+      width: clamp(210px, 25vw, 330px);
+      height: auto;
+      max-height: 76px;
+      object-fit: contain;
+      object-position: left center;
+      flex: 0 1 auto;
+    }
+    .brand-group, .header-titles { min-width: 0; }
+    .header-titles h1 {
+      font-size: clamp(1rem, 1.35vw, 1.18rem);
+      line-height: 1.25;
+      letter-spacing: -0.025em;
+    }
+    .footer-inner.footer-community { justify-content: center; text-align: center; }
+    .footer-community a {
+      color: var(--cyan);
+      font-size: 0.95rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      text-decoration: none;
+      transition: color 0.2s ease;
+    }
+    .footer-community a:hover, .footer-community a:focus-visible {
+      color: #ffffff;
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+    :focus-visible { outline: 2px solid var(--cyan); outline-offset: 4px; }
+    @media (max-width: 700px) {
+      header { padding: 0.85rem 1rem; }
+      .header-container { align-items: flex-start; flex-direction: column; gap: 0.85rem; }
+      .brand-group { width: 100%; align-items: center; gap: 0.8rem; }
+      .brand-logo { width: min(42vw, 210px); max-height: 62px; }
+      .header-titles h1 { font-size: 0.92rem; }
+      .header-titles p { font-size: 0.68rem; line-height: 1.4; }
+      .header-actions { width: 100%; }
+      .btn-control { flex: 1; padding: 0.55rem 0.6rem; }
+      main { padding: 1.1rem 1rem 2rem; gap: 1.1rem; }
+      .card-header { padding: 1rem; }
+      .card-header h2 { font-size: 0.92rem; }
+      .card-body { padding-left: 1rem; padding-right: 1rem; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+  </style>
+</head>
+<body>
+
+  <!-- Header & Branding -->
+  <header>
+    <div class="header-container">
+      <div class="brand-group">
+        <img class="brand-logo" src="data:image/webp;base64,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" alt="Red Sanmateína — Nuestra Comunidad" />
+        <div class="header-titles">
+          <h1>INFORME ESTADÍSTICO EJECUTIVO</h1>
+          <p>Censo Red Sanmateína &bull; Corte de datos: 19 de diciembre de 2026 (N = 106 registros)</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button class="btn-control" onclick="toggleAllCards(false)">Expandir todo</button>
+        <button class="btn-control" onclick="toggleAllCards(true)">Colapsar todo</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Dashboard -->
+  <main>
+
+    <!-- KPI Summary Strip -->
+    <section class="kpi-grid" aria-label="Indicadores Clave">
+      <div class="kpi-box">
+        <div class="kpi-label">Total Censados</div>
+        <div class="kpi-value accent-cyan">106</div>
+        <div class="kpi-sub">100% con consentimiento verificado</div>
+      </div>
+      <div class="kpi-box">
+        <div class="kpi-label">Promoción Promedio</div>
+        <div class="kpi-value accent-magenta">1987</div>
+        <div class="kpi-sub">Rango: 1972 – 2025 (Mediana: 1985.5)</div>
+      </div>
+      <div class="kpi-box">
+        <div class="kpi-label">Concentración Regional</div>
+        <div class="kpi-value accent-yellow">57,5%</div>
+        <div class="kpi-sub">61 exalumnos en Región de Los Lagos</div>
+      </div>
+      <div class="kpi-box">
+        <div class="kpi-label">Disposición Voluntariado</div>
+        <div class="kpi-value accent-emerald">57,5%</div>
+        <div class="kpi-sub">61 inscritos ofrecen apoyo activo</div>
+      </div>
+    </section>
+
+    <!-- Row 1: Two Pie/Doughnut Charts -->
+    <div class="two-col-grid">
+      <!-- Card 1: Interés Principal (Pie Chart) -->
+      <article class="moving-border-card" id="card-interes">
+        <div class="card-header" onclick="toggleCard('card-interes')">
+          <div class="card-title-wrap">
+            <span class="badge-pill">Gráfico Pie</span>
+            <h2>Interés Principal de Participación</h2>
+          </div>
+          <div class="chevron-btn">▼</div>
+        </div>
+        <div class="card-body">
+          <div class="chart-wrapper">
+            <canvas id="chartInteresPie"></canvas>
+          </div>
+          <div class="insight-strip">
+            <div class="insight-item">
+              <strong class="accent-cyan">54,7% (58)</strong>
+              <span>Busca mantenerse informado</span>
+            </div>
+            <div class="insight-item">
+              <strong class="accent-magenta">17,9% (19)</strong>
+              <span>Mentoría y charlas escolares</span>
+            </div>
+            <div class="insight-item">
+              <strong class="accent-yellow">27,4% (29)</strong>
+              <span>Eventos, apoyo solidario y 70 años</span>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Card 2: Distribución Geográfica por Región (Doughnut / Pie Chart) -->
+      <article class="moving-border-card" id="card-region">
+        <div class="card-header" onclick="toggleCard('card-region')">
+          <div class="card-title-wrap">
+            <span class="badge-pill badge-magenta">Gráfico Pie</span>
+            <h2>Distribución Geográfica por Región</h2>
+          </div>
+          <div class="chevron-btn">▼</div>
+        </div>
+        <div class="card-body">
+          <div class="chart-wrapper">
+            <canvas id="chartRegionPie"></canvas>
+          </div>
+          <div class="insight-strip">
+            <div class="insight-item">
+              <strong class="accent-cyan">Osorno: 46</strong>
+              <span>43,4% del total nacional e internacional</span>
+            </div>
+            <div class="insight-item">
+              <strong class="accent-magenta">RM Santiago: 17</strong>
+              <span>16,0% residentes en la capital</span>
+            </div>
+            <div class="insight-item">
+              <strong class="accent-yellow">Exterior: 4</strong>
+              <span>EE.UU. (2) y otros países (2)</span>
+            </div>
+          </div>
+        </div>
+      </article>
+    </div>
+
+    <!-- Row 2: Horizontal Bar Chart (Áreas Profesionales) & Vertical Bar Chart (Décadas de Egreso) -->
+    <div class="two-col-grid">
+      <!-- Card 3: Áreas Profesionales -->
+      <article class="moving-border-card" id="card-areas">
+        <div class="card-header" onclick="toggleCard('card-areas')">
+          <div class="card-title-wrap">
+            <span class="badge-pill badge-yellow">Gráfico Barra</span>
+            <h2>Distribución por Área Profesional</h2>
+          </div>
+          <div class="chevron-btn">▼</div>
+        </div>
+        <div class="card-body">
+          <div class="chart-wrapper-tall">
+            <canvas id="chartAreasBar"></canvas>
+          </div>
+        </div>
+      </article>
+
+      <!-- Card 4: Décadas de Egreso + Voluntariado -->
+      <article class="moving-border-card" id="card-decadas">
+        <div class="card-header" onclick="toggleCard('card-decadas')">
+          <div class="card-title-wrap">
+            <span class="badge-pill">Gráfico Barra</span>
+            <h2>Generaciones por Década de Egreso</h2>
+          </div>
+          <div class="chevron-btn">▼</div>
+        </div>
+        <div class="card-body">
+          <div class="chart-wrapper-tall">
+            <canvas id="chartDecadasBar"></canvas>
+          </div>
+        </div>
+      </article>
+    </div>
+
+    <!-- Row 3: Voluntariado Breakdown (Bar Chart) & Timeline -->
+    <div class="two-col-grid">
+      <!-- Card 5: Comisiones de Voluntariado -->
+      <article class="moving-border-card" id="card-voluntariado">
+        <div class="card-header" onclick="toggleCard('card-voluntariado')">
+          <div class="card-title-wrap">
+            <span class="badge-pill badge-magenta">Multiselección</span>
+            <h2>Comisiones de Voluntariado Preferidas (n = 61)</h2>
+          </div>
+          <div class="chevron-btn">▼</div>
+        </div>
+        <div class="card-body">
+          <div class="chart-wrapper">
+            <canvas id="chartVoluntariadoBar"></canvas>
+          </div>
+          <p style="font-size: 0.78rem; color: var(--text-secondary); margin-top: 0.75rem;">
+            * Los 61 exalumnos que manifestaron interés en colaborar seleccionaron un total de 86 preferencias de comisiones (promedio de 1,41 comisiones por voluntario).
+          </p>
+        </div>
+      </article>
+
+      <!-- Card 6: Ritmo de Inscripciones -->
+      <article class="moving-border-card" id="card-timeline">
+        <div class="card-header" onclick="toggleCard('card-timeline')">
+          <div class="card-title-wrap">
+            <span class="badge-pill badge-yellow">Evolución Temporal</span>
+            <h2>Flujo Diario de Registros en el Censo</h2>
+          </div>
+          <div class="chevron-btn">▼</div>
+        </div>
+        <div class="card-body">
+          <div class="chart-wrapper">
+            <canvas id="chartTimelineBar"></canvas>
+          </div>
+          <p style="font-size: 0.78rem; color: var(--text-secondary); margin-top: 0.75rem;">
+            * El pico máximo ocurrió el <strong>15 de diciembre de 2026 (37 registros, 34,9%)</strong>, coincidiendo con el lanzamiento oficial de la campaña en Osorno.
+          </p>
+        </div>
+      </article>
+    </div>
+
+    <!-- Card 7: Detalle Estadístico por Área y Ciudades Principales -->
+    <article class="moving-border-card" id="card-tabla">
+      <div class="card-header" onclick="toggleCard('card-tabla')">
+        <div class="card-title-wrap">
+          <span class="badge-pill">Detalle Cuantitativo</span>
+          <h2>Tabla Resumen Estadística: Áreas Profesionales y Top Ciudades</h2>
+        </div>
+        <div class="chevron-btn">▼</div>
+      </div>
+      <div class="card-body">
+        <div class="two-col-grid">
+          <div class="table-responsive">
+            <table>
+              <thead>
+                <tr>
+                  <th>Área Profesional</th>
+                  <th style="text-align:center;">Registros</th>
+                  <th style="text-align:center;">%</th>
+                  <th style="width: 28%;">Peso Relativo</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-areas"></tbody>
+            </table>
+          </div>
+
+          <div class="table-responsive">
+            <table>
+              <thead>
+                <tr>
+                  <th>Ciudad / Comuna</th>
+                  <th style="text-align:center;">Registros</th>
+                  <th style="text-align:center;">%</th>
+                  <th style="width: 28%;">Peso Relativo</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-ciudades"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- Card 8: Voz de la Comunidad (Mensajes Destacados) -->
+    <article class="moving-border-card" id="card-mensajes">
+      <div class="card-header" onclick="toggleCard('card-mensajes')">
+        <div class="card-title-wrap">
+          <span class="badge-pill badge-magenta">Análisis Cualitativo</span>
+          <h2>Aportes y Mensajes Destacados de los Exalumnos (20 testimonios)</h2>
+        </div>
+        <div class="chevron-btn">▼</div>
+      </div>
+      <div class="card-body">
+        <div class="quotes-grid">
+          <div class="quote-card cyan-border">
+            <div class="quote-text">“Actualmente mi generación beca a un alumno del colegio, tenemos un modelo de cómo hacer que funcione porque ya lo hemos aplicado con tres alumnos; me gustaría que varias generaciones puedan hacer lo mismo.”</div>
+            <div class="quote-author">Carlos Alberto Vera Ortiz &bull; Generación 2002</div>
+          </div>
+          <div class="quote-card">
+            <div class="quote-text">“Me parece interesante crear una red de contactos laborales con la intención de apoyar a excompañeros o familiares más cercanos jóvenes que necesiten trabajo o estén empezando.”</div>
+            <div class="quote-author">Javier Sebastián Rebolledo Henríquez &bull; Generación 1986</div>
+          </div>
+          <div class="quote-card yellow-border">
+            <div class="quote-text">“Para los exalumnos que nos encontramos fuera de Osorno, puede existir un grupo promotor del Centro en cada ciudad de residencia, por ejemplo Valdivia, Temuco, etc.”</div>
+            <div class="quote-author">Nelson Eugenio Soto Parra &bull; Generación 1984</div>
+          </div>
+          <div class="quote-card cyan-border">
+            <div class="quote-text">“Participé en la formación de uno de los primeros centros de exalumnos, cuando había teléfono con cables y telegramas, así que fuerza, lo van a lograr.”</div>
+            <div class="quote-author">Luis Humberto Maragaño Vargas &bull; Generación 1976</div>
+          </div>
+          <div class="quote-card">
+            <div class="quote-text">“Las Clases de Verano, el Modelo Machuca implementado en los años 70, nos dio la oportunidad a muchos de acceder a una educación que de otra forma no podríamos haber alcanzado. Gracias a Gene, Frank, Bernard y tantos otros.”</div>
+            <div class="quote-author">Héctor Hernán Santibáñez Castro &bull; Generación 1979</div>
+          </div>
+          <div class="quote-card yellow-border">
+            <div class="quote-text">“Orientación para alumnos interesados en postular a las Fuerzas Armadas (Ejército), participación en charlas del colegio y apoyo de difusión en redes sociales.”</div>
+            <div class="quote-author">Eduardo Andrés Hofmann Carrasco &bull; Generación 2002</div>
+          </div>
+        </div>
+      </div>
+    </article>
+
+  </main>
+
+  <!-- Footer Red Sanmateína -->
+  <footer>
+    <div class="footer-inner footer-community">
+      <a href="mailto:exalumnos@sanmateo.cl">exalumnos@sanmateo.cl</a>
+    </div>
+  </footer>
+
+  <script>
+    // Toggle individual collapsible cards
+    function toggleCard(cardId) {
+      const card = document.getElementById(cardId);
+      if (card) {
+        card.classList.toggle('collapsed');
+      }
+    }
+
+    // Expand or Collapse all cards
+    function toggleAllCards(collapse) {
+      document.querySelectorAll('.moving-border-card').forEach(card => {
+        if (collapse) {
+          card.classList.add('collapsed');
+        } else {
+          card.classList.remove('collapsed');
+        }
+      });
+    }
+
+    // Global Chart.js Styling
+    Chart.defaults.color = '#cbd5e1';
+    Chart.defaults.font.family = "'Plus Jakarta Sans', sans-serif";
+    Chart.defaults.plugins.tooltip.backgroundColor = 'rgba(10, 12, 16, 0.95)';
+    Chart.defaults.plugins.tooltip.borderColor = 'rgba(6, 182, 212, 0.4)';
+    Chart.defaults.plugins.tooltip.borderWidth = 1;
+    Chart.defaults.plugins.tooltip.padding = 10;
+    Chart.defaults.plugins.tooltip.cornerRadius = 8;
+
+    const paletteVibrant = [
+      '#06b6d4', // Cyan
+      '#ec4899', // Magenta
+      '#eab308', // Yellow
+      '#10b981', // Emerald
+      '#8b5cf6', // Violet
+      '#f97316', // Orange
+      '#3b82f6', // Blue
+      '#14b8a6', // Teal
+      '#f43f5e', // Rose
+      '#a855f7', // Purple
+      '#64748b'  // Slate
+    ];
+
+    // 1. PIE CHART: Interés Principal
+    new Chart(document.getElementById('chartInteresPie'), {
+      type: 'pie',
+      data: {
+        labels: [
+          'Solo Mantenerse Informado (58)',
+          'Mentoría / Charlas a Estudiantes (19)',
+          'Eventos Deportivos, Culturales y Sociales (13)',
+          'Red de Apoyo Solidario (10)',
+          'Coordinar Comisión 70 Años (6)'
+        ],
+        datasets: [{
+          data: [58, 19, 13, 10, 6],
+          backgroundColor: ['#06b6d4', '#ec4899', '#eab308', '#10b981', '#8b5cf6'],
+          borderColor: '#0a0a0c',
+          borderWidth: 2,
+          hoverOffset: 8
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: {
+            position: 'right',
+            labels: { boxWidth: 13, padding: 12, font: { size: 11.5 } }
+          },
+          tooltip: {
+            callbacks: {
+              label: (ctx) => {
+                const val = ctx.parsed;
+                const pct = ((val / 106) * 100).toFixed(1);
+                return ` ${val} exalumnos (${pct}%)`;
+              }
+            }
+          }
+        }
+      }
+    });
+
+    // 2. DOUGHNUT / PIE CHART: Región
+    new Chart(document.getElementById('chartRegionPie'), {
+      type: 'doughnut',
+      data: {
+        labels: [
+          'Los Lagos (61)',
+          'Metropolitana de Santiago (17)',
+          'La Araucanía (7)',
+          'Los Ríos (5)',
+          'Otra Región / Extranjero (5)',
+          'Biobío (4)',
+          'Sin especificar (4)',
+          'Valparaíso (3)'
+        ],
+        datasets: [{
+          data: [61, 17, 7, 5, 5, 4, 4, 3],
+          backgroundColor: paletteVibrant.slice(0, 8),
+          borderColor: '#0a0a0c',
+          borderWidth: 2,
+          hoverOffset: 8
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        cutout: '52%',
+        plugins: {
+          legend: {
+            position: 'right',
+            labels: { boxWidth: 13, padding: 11, font: { size: 11.5 } }
+          },
+          tooltip: {
+            callbacks: {
+              label: (ctx) => {
+                const val = ctx.parsed;
+                const pct = ((val / 106) * 100).toFixed(1);
+                return ` ${val} registros (${pct}%)`;
+              }
+            }
+          }
+        }
+      }
+    });
+
+    // 3. HORIZONTAL BAR CHART: Áreas Profesionales
+    const areasData = [
+      { label: 'Ingeniería, Software y Tecnología', count: 26 },
+      { label: 'Negocios, Finanzas y Administración', count: 15 },
+      { label: 'Sin especificar', count: 13 },
+      { label: 'Retirado / Jubilado', count: 12 },
+      { label: 'Salud, Medicina y Odontología', count: 10 },
+      { label: 'Educación, Docencia e Investigación', count: 7 },
+      { label: 'Agropecuaria, Veterinaria y Agroindustria', count: 6 },
+      { label: 'Emprendedor / Fundador de Empresa', count: 6 },
+      { label: 'Derecho, Ciencias Políticas y Leyes', count: 5 },
+      { label: 'Arte, Arquitectura, Diseño y Com.', count: 5 },
+      { label: 'Estudiante Educación Superior', count: 1 }
+    ];
+
+    new Chart(document.getElementById('chartAreasBar'), {
+      type: 'bar',
+      data: {
+        labels: areasData.map(d => d.label),
+        datasets: [{
+          label: 'Exalumnos',
+          data: areasData.map(d => d.count),
+          backgroundColor: areasData.map((_, i) => paletteVibrant[i % paletteVibrant.length]),
+          borderRadius: 6,
+          barThickness: 18
+        }]
+      },
+      options: {
+        indexAxis: 'y',
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              label: (ctx) => ` ${ctx.parsed.x} exalumnos (${((ctx.parsed.x / 106) * 100).toFixed(1)}%)`
+            }
+          }
+        },
+        scales: {
+          x: {
+            grid: { color: 'rgba(255,255,255,0.06)' },
+            ticks: { stepSize: 5 }
+          },
+          y: {
+            grid: { display: false },
+            ticks: { font: { size: 11 } }
+          }
+        }
+      }
+    });
+
+    // 4. VERTICAL BAR CHART: Décadas de Egreso
+    new Chart(document.getElementById('chartDecadasBar'), {
+      type: 'bar',
+      data: {
+        labels: ['1970s (72–79)', '1980s (80–89)', '1990s (90–99)', '2000s (00–09)', '2010s (10–19)', '2020s (20–25)'],
+        datasets: [{
+          label: 'Egresados por Década',
+          data: [37, 39, 10, 13, 4, 3],
+          backgroundColor: ['#06b6d4', '#ec4899', '#eab308', '#10b981', '#8b5cf6', '#f97316'],
+          borderRadius: 8,
+          maxBarThickness: 48
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              label: (ctx) => ` ${ctx.parsed.y} exalumnos (${((ctx.parsed.y / 106) * 100).toFixed(1)}%)`
+            }
+          }
+        },
+        scales: {
+          y: {
+            beginAtZero: true,
+            grid: { color: 'rgba(255,255,255,0.06)' },
+            title: { display: true, text: 'Cantidad de Exalumnos', color: '#94a3b8' }
+          },
+          x: {
+            grid: { display: false }
+          }
+        }
+      }
+    });
+
+    // 5. BAR CHART: Voluntariado
+    new Chart(document.getElementById('chartVoluntariadoBar'), {
+      type: 'bar',
+      data: {
+        labels: [
+          'Red Profesional y Emprendimiento',
+          'Org. Eventos Sociales y Galas',
+          'Comunicaciones y Redes Sociales',
+          'Comisión Historia y Archivo'
+        ],
+        datasets: [{
+          label: 'Menciones',
+          data: [34, 24, 20, 8],
+          backgroundColor: ['#06b6d4', '#ec4899', '#eab308', '#8b5cf6'],
+          borderRadius: 8,
+          barThickness: 26
+        }]
+      },
+      options: {
+        indexAxis: 'y',
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              label: (ctx) => ` ${ctx.parsed.x} voluntarios (${((ctx.parsed.x / 61) * 100).toFixed(1)}% de voluntarios)`
+            }
+          }
+        },
+        scales: {
+          x: {
+            beginAtZero: true,
+            grid: { color: 'rgba(255,255,255,0.06)' }
+          },
+          y: {
+            grid: { display: false }
+          }
+        }
+      }
+    });
+
+    // 6. BAR CHART: Evolución Diaria de Inscripciones
+    new Chart(document.getElementById('chartTimelineBar'), {
+      type: 'bar',
+      data: {
+        labels: ['27 Nov', '29 Nov', '13 Dic', '14 Dic', '15 Dic', '16 Dic', '17 Dic', '18 Dic', '19 Dic'],
+        datasets: [{
+          label: 'Registros diarios',
+          data: [3, 1, 21, 1, 37, 10, 3, 19, 11],
+          backgroundColor: [
+            'rgba(6, 182, 212, 0.75)',
+            'rgba(6, 182, 212, 0.75)',
+            '#ec4899',
+            'rgba(6, 182, 212, 0.75)',
+            '#eab308',
+            'rgba(6, 182, 212, 0.85)',
+            'rgba(6, 182, 212, 0.75)',
+            '#ec4899',
+            '#06b6d4'
+          ],
+          borderRadius: 6,
+          maxBarThickness: 36
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              label: (ctx) => ` ${ctx.parsed.y} registros ingresados`
+            }
+          }
+        },
+        scales: {
+          y: {
+            beginAtZero: true,
+            grid: { color: 'rgba(255,255,255,0.06)' }
+          },
+          x: {
+            grid: { display: false }
+          }
+        }
+      }
+    });
+
+    // Populate Summary Tables
+    const tbodyAreas = document.getElementById('tbody-areas');
+    areasData.forEach(item => {
+      const pct = ((item.count / 106) * 100).toFixed(1);
+      tbodyAreas.innerHTML += `
+        <tr>
+          <td>${item.label}</td>
+          <td style="text-align:center; font-weight:700;">${item.count}</td>
+          <td style="text-align:center; color:#94a3b8;">${pct}%</td>
+          <td>
+            <div class="bar-inline-bg">
+              <div class="bar-inline-fill" style="width:${pct}%"></div>
+            </div>
+          </td>
+        </tr>
+      `;
+    });
+
+    const ciudadesData = [
+      { label: 'Osorno', count: 46 },
+      { label: 'Puerto Montt', count: 8 },
+      { label: 'Temuco', count: 5 },
+      { label: 'Puerto Varas', count: 4 },
+      { label: 'Valdivia', count: 3 },
+      { label: 'Ñuñoa (RM)', count: 3 },
+      { label: 'La Reina (RM)', count: 3 },
+      { label: 'Santiago Centro (RM)', count: 3 },
+      { label: 'Antofagasta', count: 2 },
+      { label: 'Curacautín', count: 2 },
+      { label: 'Otras comunas / Exterior', count: 27 }
+    ];
+
+    const tbodyCiudades = document.getElementById('tbody-ciudades');
+    ciudadesData.forEach(item => {
+      const pct = ((item.count / 106) * 100).toFixed(1);
+      tbodyCiudades.innerHTML += `
+        <tr>
+          <td>${item.label}</td>
+          <td style="text-align:center; font-weight:700;">${item.count}</td>
+          <td style="text-align:center; color:#94a3b8;">${pct}%</td>
+          <td>
+            <div class="bar-inline-bg">
+              <div class="bar-inline-fill" style="width:${pct}%"></div>
+            </div>
+          </td>
+        </tr>
+      `;
+    });
+  </script>
+</body>
+</html>
